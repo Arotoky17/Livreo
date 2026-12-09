@@ -1,16 +1,27 @@
 .login-page {
-  min-height: 100vh;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-  background: #fff;
+  place-items: center;
+  padding: clamp(16px, 3vw, 40px);
+  background: #f3f6fc;
   color: #081442;
+}
+
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  width: min(100%, 1040px);
+  overflow: hidden;
+  border: 1px solid #dce6f3;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 16px 40px -26px #17367860;
 }
 
 .login-content {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: clamp(20px, 4vw, 64px);
+  padding: clamp(20px, 3vw, 36px);
 }
 
 .login-header {
@@ -22,7 +33,7 @@
 .login-brand {
   width: fit-content;
   gap: 8px;
-  margin-bottom: clamp(20px, 4vh, 40px);
+  margin-bottom: 16px;
 }
 
 .login-brand > div:first-child {
@@ -39,7 +50,7 @@
 }
 
 .login-brand span:first-child {
-  font-size: clamp(24px, 3.3vw, 42px);
+  font-size: clamp(23px, 2.6vw, 32px);
 }
 
 .login-brand span:last-child {
@@ -69,15 +80,15 @@
 }
 
 .login-form-panel {
-  width: min(100%, 480px);
+  width: min(100%, 380px);
   align-self: center;
   justify-self: center;
-  margin-block: clamp(28px, 6vh, 64px);
+  margin-block: clamp(20px, 3vh, 30px);
 }
 
 .login-form-panel h1 {
-  margin-bottom: 28px;
-  font-size: clamp(38px, 5vw, 66px);
+  margin-bottom: 20px;
+  font-size: clamp(28px, 3vw, 38px);
   line-height: 1.1;
   letter-spacing: -.045em;
   font-weight: 780;
@@ -85,7 +96,7 @@
 
 .login-form-panel form {
   display: grid;
-  gap: 20px;
+  gap: 14px;
 }
 
 .login-control {
@@ -102,7 +113,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 54px;
+  min-height: 48px;
   padding-inline: 15px;
   border: 1px solid #c6d4e5;
   border-radius: 12px;
@@ -123,7 +134,7 @@
 .login-field input {
   width: 100%;
   min-width: 0;
-  min-height: 52px;
+  min-height: 46px;
   background: transparent;
   color: #0c2340;
   outline: none;
@@ -153,7 +164,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 54px;
+  min-height: 48px;
   margin-top: 4px;
   padding-inline: 18px;
   background: #0649ee;
@@ -180,7 +191,7 @@
 }
 
 .login-help {
-  margin-top: 20px;
+  margin-top: 14px;
   color: #475c76;
   font-size: 13px;
 }
@@ -211,74 +222,67 @@
 }
 
 .login-art {
-  --login-art-position: 56%;
   position: relative;
   overflow: hidden;
-  container-type: size;
-  border-radius: 8% 0 0 12% / 46% 0 0 54%;
+  border-radius: 9% 0 0 9% / 48% 0 0 52%;
   background: #123db6;
 }
 
-.login-art-scene {
-  position: absolute;
-  top: var(--login-art-position);
-  left: 50%;
-  width: max(100cqw, calc(100cqh * 1122 / 1402));
-  aspect-ratio: 1122 / 1402;
-  translate: -50% calc(0% - var(--login-art-position));
+@supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
+  .login-art {
+    border-radius: 0;
+    clip-path: shape(
+      from 4% 0,
+      line to 100% 0,
+      line to 100% 100%,
+      line to 6% 100%,
+      curve to 2% 55% with 6% 82% / 1% 72%,
+      curve to 5% 25% with 3% 44% / 7% 34%,
+      curve to 4% 0 with 7% 16% / 6% 7%,
+      close
+    );
+  }
 }
 
-.login-art-scene img {
-  display: block;
+.login-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
 }
 
-.login-art-headlight {
-  position: absolute;
-  top: 48%;
-  left: 35%;
-  width: 24%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: radial-gradient(circle, #fff8cfb3, #ffe49a3b 29%, transparent 67%);
-  mix-blend-mode: screen;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .login-form-panel {
-    animation: login-form-enter 360ms ease-out both;
+@media (prefers-reduced-motion: no-preference) and (width > 720px) {
+  .login-content {
+    --login-enter-x: -32px;
   }
 
-  .login-art-scene {
-    animation: login-art-enter 550ms ease-out both;
+  .login-art {
+    --login-enter-x: 32px;
   }
 
-  .login-art-headlight {
-    animation: login-headlight 1.2s 380ms ease-in-out both;
+  .login-content,
+  .login-art {
+    animation: login-panels-enter 560ms cubic-bezier(.22, .75, .3, 1) both;
   }
 }
 
-@keyframes login-form-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes login-art-enter {
-  from { opacity: 0; transform: scale(1.025); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes login-headlight {
-  0%, 100% { opacity: 0; }
-  45% { opacity: .8; }
+@keyframes login-panels-enter {
+  from { transform: translateX(var(--login-enter-x)); }
+  to { transform: translateX(0); }
 }
 
 @media (max-width: 720px) {
   .login-page {
+    align-items: start;
+  }
+
+  .login-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
+    max-width: 480px;
+    border-radius: 18px;
   }
 
   .login-content {
@@ -286,7 +290,21 @@
   }
 
   .login-art {
-    height: clamp(240px, 78vw, 480px);
+    height: clamp(200px, 63vw, 300px);
     border-radius: 24px 24px 0 0;
+    clip-path: none;
+  }
+
+  @supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
+    .login-art {
+      border-radius: 0;
+      clip-path: shape(
+        from 0 4%,
+        curve to 100% 4% with 36% 17% / 64% -9%,
+        line to 100% 100%,
+        line to 0 100%,
+        close
+      );
+    }
   }
 }
