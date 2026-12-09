@@ -50,7 +50,6 @@ export default function LoginPage() {
         <section className="login-form-panel" aria-labelledby="login-title">
           <Logo className="login-brand" />
           <h1 id="login-title">Connexion</h1>
-          <p className="login-intro">Connectez-vous à votre espace Livreo.</p>
 
           {error && (
             <p className="login-notice login-notice--error" role="alert">
@@ -107,7 +106,9 @@ export default function LoginPage() {
           </Link>
         </footer>
       </div>
-
+      <div className="login-art" aria-hidden="true">
+        <img src="/images/livreo-login-scooter.webp" alt="" width="1122" height="1402" />
+      </div>
     </div>
   );
 }
