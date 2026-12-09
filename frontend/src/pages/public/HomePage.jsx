@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { MapPin, ShieldCheck, Zap, PackageCheck, Truck, ArrowRight, MessageCircle, Phone, Headphones } from 'lucide-react';
+import { MapPin, ShieldCheck, Zap, PackageCheck, Truck, ArrowRight, ArrowUpRight, MessageCircle, Phone, Headphones, KeyRound, Users } from 'lucide-react';
 import Logo from '../../components/navigation/Logo.jsx';
 import TrackingMapPreview from '../../components/home/TrackingMapPreview.jsx';
 import { homeConfig } from '../../config/home.js';
@@ -13,8 +13,23 @@ const benefits = [
   { icon: ShieldCheck, title: 'Suivi sécurisé', description: 'Un code de suivi pour consulter votre livraison.' },
 ];
 
-function ContactLink({ href, children, icon: Icon }) {
-  return href ? <a className="landing-button home-secondary" href={href} target={href.startsWith('tel:') ? undefined : '_blank'} rel="noopener noreferrer"><Icon size={20} />{children}<ArrowRight size={17} /></a> : <span className="home-contact-unavailable"><Icon size={20} />{children}<small>Coordonnées à venir</small></span>;
+function ContactLink({ href, label, detail, icon: Icon, tone }) {
+  const content = (
+    <>
+      <span className="home-contact-icon"><Icon size={21} aria-hidden="true" /></span>
+      <span className="home-contact-card-copy">
+        <strong>{label}</strong>
+        <small>{href ? detail : 'Coordonnées à venir'}</small>
+      </span>
+    </>
+  );
+  const className = `home-contact-card home-contact-card--${tone}`;
+
+  return href ? (
+    <a className={className} href={href} target={href.startsWith('tel:') ? undefined : '_blank'} rel="noopener noreferrer">
+      {content}<ArrowUpRight className="home-contact-arrow" size={17} aria-hidden="true" />
+    </a>
+  ) : <span className={className}>{content}</span>;
 }
 
 export default function HomePage({ section }) {
@@ -78,20 +93,35 @@ export default function HomePage({ section }) {
       <section id="a-propos" className="landing-gps" aria-labelledby="gps-title">
         <div className="gps-copy">
           <h2 id="gps-title">À propos de <span>Livreo</span></h2>
-          <p>Livreo organise les livraisons de commandes en ligne à Madagascar. Les vendeurs centralisent leurs commandes et les clients peuvent suivre leur colis de la prise en charge à la livraison.</p>
+          <p>Livreo organise les livraisons de commandes en ligne à Madagascar, de la prise en charge du colis jusqu’à sa remise au client.</p>
           <h3>Comment suivre votre colis ?</h3>
-          <p>Saisissez votre code de suivi pour consulter l’état de votre livraison et accéder à la carte.</p>
-          <div className="gps-note"><ShieldCheck size={21} /><p>La position s’affiche uniquement lorsque le suivi GPS est actif et qu’une position récente est disponible.</p></div>
+          <ol className="gps-steps" role="list">
+            <li><KeyRound size={17} aria-hidden="true" /> Saisissez votre code de suivi.</li>
+            <li><MapPin size={17} aria-hidden="true" /> Consultez le statut et la position disponible sur la carte.</li>
+          </ol>
           <Link to="/tracking" className="landing-button">Suivre ma commande<ArrowRight size={18} /></Link>
         </div>
         <figure className="gps-preview">
           <div className="gps-preview-heading"><span><MapPin size={17} />Aperçu du suivi</span><span className="gps-example">Illustration</span></div>
           <TrackingMapPreview />
-          <figcaption className="gps-status"><span className="gps-status-icon"><PackageCheck size={23} /></span><div><strong>En cours de livraison</strong><span>Exemple de statut · aucune position réelle affichée</span></div></figcaption>
+          <figcaption className="gps-status"><span className="gps-status-icon"><PackageCheck size={23} aria-hidden="true" /></span><div><strong>En cours de livraison</strong><span>Le suivi réel affiche une position récente lorsque le GPS est actif.</span></div></figcaption>
         </figure>
       </section>
 
-      <section id="contact" className="home-section home-direct-contact" aria-labelledby="contact-title"><div><span className="landing-label"><MessageCircle size={17} />Restons proches</span><h2 id="contact-title">Une question sur votre livraison ?</h2><p>Contactez-nous par WhatsApp, par téléphone ou sur Facebook.</p><div className="home-contact-links"><ContactLink href={homeConfig.contacts.whatsapp} icon={MessageCircle}>WhatsApp · {homeConfig.contacts.phone}</ContactLink><ContactLink href={homeConfig.contacts.facebook} icon={MessageCircle}>Facebook · LIVREO</ContactLink><ContactLink href={homeConfig.contacts.phone ? `tel:${homeConfig.contacts.phone}` : ''} icon={Phone}>Téléphone · {homeConfig.contacts.phone}</ContactLink></div></div></section>
+      <section id="contact" className="home-section home-direct-contact" aria-labelledby="contact-title">
+        <div className="home-contact-panel">
+          <div className="home-contact-intro">
+            <span className="home-contact-heading-icon"><Headphones size={25} aria-hidden="true" /></span>
+            <h2 id="contact-title">Une question sur votre livraison ?</h2>
+            <p>Si vous avez un code de suivi, gardez-le à portée de main lorsque vous nous contactez.</p>
+          </div>
+          <div className="home-contact-links">
+            <ContactLink href={homeConfig.contacts.whatsapp} icon={MessageCircle} label="WhatsApp" detail="Écrire à Livreo" tone="whatsapp" />
+            <ContactLink href={homeConfig.contacts.phone ? `tel:${homeConfig.contacts.phone}` : ''} icon={Phone} label="Téléphone" detail={homeConfig.contacts.phone} tone="phone" />
+            <ContactLink href={homeConfig.contacts.facebook} icon={Users} label="Facebook" detail="Rechercher Livreo" tone="facebook" />
+          </div>
+        </div>
+      </section>
 
       <footer className="landing-footer">
 
