@@ -107,7 +107,11 @@ export default function LoginPage() {
         </footer>
       </div>
       <div className="login-art" aria-hidden="true">
-        <img src="/images/livreo-login-scooter.webp" alt="" width="1122" height="1402" />
+        <picture>
+          <source media="(max-width: 720px), (min-aspect-ratio: 5/3)"
+            srcSet="/images/livreo-login-scooter-wide.webp" width="1536" height="1024" />
+          <img src="/images/livreo-login-scooter.webp" alt="" width="1122" height="1402" />
+        </picture>
       </div>
     </div>
   );
