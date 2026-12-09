@@ -1,14 +1,18 @@
 import StatisticValue from './StatisticValue.jsx';
+import { Empty } from './PortalUI.jsx';
 
 const formatPercent = (value) => `${Math.round(value)} %`;
 
-export default function OrderRateRings({ totals, includeWaiting = false, progress = 1 }) {
+export default function OrderRateRings({ totals, days, allTimeTotal, includeWaiting = false, progress = 1 }) {
+  const summary = allTimeTotal > 0
+    ? ` · ${allTimeTotal} ${allTimeTotal === 1 ? 'commande' : 'commandes'} au total`
+    : '';
   const metrics = [
-    { label: 'Taux de livraison', count: totals.delivered, detail: 'livr?es', tone: 'delivered' },
-    ...(includeWaiting ? [{ label: '? affecter', count: totals.waiting, detail: '? affecter', tone: 'waiting' }] : []),
+    { label: 'Taux de livraison', count: totals.delivered, detail: totals.delivered > 1 ? 'livrées' : 'livrée', tone: 'delivered' },
+    ...(includeWaiting ? [{ label: 'À affecter', count: totals.waiting, detail: 'à affecter', tone: 'waiting' }] : []),
   ];
 
-  return <div className="order-rate-grid">
+  return <><div className="order-rate-grid">
     {metrics.map(({ label, count, detail, tone }) => {
       const percent = totals.total ? Math.round(100 * count / totals.total) : null;
       return <div key={tone} className={`order-rate order-rate-${tone}`}>
@@ -21,8 +25,8 @@ export default function OrderRateRings({ totals, includeWaiting = false, progres
           </svg>
           <strong><StatisticValue value={percent} progress={progress} format={formatPercent} /></strong>
         </div>
-        <div><h3>{label}</h3><p>{totals.total ? `${count} ${detail} sur ${totals.total}` : 'Aucune commande sur la p?riode'}</p></div>
+        <div><h3>{label}</h3>{totals.total > 0 && <p>{count} {detail} sur {totals.total}</p>}</div>
       </div>;
     })}
-  </div>;
+  </div>{!totals.total && <Empty>Aucune commande sur la période de {days} jours{summary}.</Empty>}</>;
 }
