@@ -141,3 +141,13 @@
   from { transform: scale(1); opacity: .75; }
   to { transform: scale(1.9); opacity: 0; }
 }
+.tracking-location-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tracking-location-controls > button { min-height: 44px; }
+.tracking-location-controls > [role="status"] { flex-basis: 100%; }

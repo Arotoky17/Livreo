@@ -29,6 +29,14 @@ const destinationIcon = L.divIcon({
   popupAnchor: [0, -30],
 });
 
+const customerIcon = L.divIcon({
+  className: 'custom-customer-pin',
+  html: '<span aria-hidden="true" style="display:grid;place-items:center;width:36px;height:36px;border:2px solid white;border-radius:50%;background:#08765e;color:white;font-weight:700;box-shadow:0 2px 8px #0005">Moi</span>',
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
+  popupAnchor: [0, -18],
+});
+
 // Définition des calques (Rues standard vs Satellite HD Esri)
 const TILE_LAYERS = {
   streets: {
@@ -119,7 +127,9 @@ export default function MapComponent({
     markers.forEach((m) => {
       if (Number.isFinite(m.lat) && Number.isFinite(m.lng)) {
         const isDestination = m.kind === 'destination';
-        const marker = L.marker([m.lat, m.lng], { icon: isDestination ? destinationIcon : driverIcon, title: m.title }).addTo(
+        const isCustomer = m.kind === 'customer';
+        const icon = isCustomer ? customerIcon : isDestination ? destinationIcon : driverIcon;
+        const marker = L.marker([m.lat, m.lng], { icon, title: m.title, alt: m.title }).addTo(
           markersLayerRef.current
         );
 
@@ -133,7 +143,7 @@ export default function MapComponent({
           details.textContent = m.details;
           popupContent.append(details);
         }
-        if (!isDestination) {
+        if (!isDestination && !isCustomer) {
           const freshness = document.createElement('div');
           freshness.textContent = m.isOutdated ? 'Signal GPS ancien (> 3 min)' : 'Signal GPS récent';
           freshness.style.cssText = `margin-top:6px;padding:3px 6px;border-radius:4px;font-size:11px;background:${m.isOutdated ? '#fef3c7' : '#dcfce7'};color:${m.isOutdated ? '#92400e' : '#166534'}`;

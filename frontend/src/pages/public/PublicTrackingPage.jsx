@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Package, MapPin, CheckCircle2, AlertCircle, RefreshCw, Truck, Phone, ShieldCheck, ArrowRight } from 'lucide-react';
 import MapComponent from '../../components/delivery/MapComponent.jsx';
@@ -16,6 +16,65 @@ const messages = {
   REPROGRAMMEE: 'Livraison ? reprogrammer',
   ANNULEE: 'Livraison annul?e',
 };
+
+function TrackingMap({ location, outdated, driverName, status }) {
+  const [position, setPosition] = useState(null);
+  const [finding, setFinding] = useState(false);
+  const [positionError, setPositionError] = useState('');
+  const markers = useMemo(() => {
+    const points = [];
+    if (location) points.push({
+      lat: location.latitude,
+      lng: location.longitude,
+      title: driverName ?? 'Livreur Livreo',
+      details: `Dernier signal : ${dateTime(location.recordedAt)}`,
+      isOutdated: outdated,
+    });
+    if (position) points.push({ ...position, kind: 'customer', title: 'Votre position' });
+    return points;
+  }, [location, outdated, driverName, position]);
+
+  function showPosition() {
+    setPositionError('');
+    if (!navigator.geolocation) {
+      setPositionError('La localisation est indisponible dans ce navigateur.');
+      return;
+    }
+
+    setFinding(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setPosition({ lat: coords.latitude, lng: coords.longitude });
+        setFinding(false);
+      },
+      (error) => {
+        setPositionError(error.code === 1
+          ? 'Autorisez la localisation dans votre navigateur pour afficher votre position.'
+          : 'Impossible de déterminer votre position. Vérifiez que la localisation est activée et réessayez.');
+        setFinding(false);
+      },
+      { timeout: 10000 },
+    );
+  }
+
+  return (
+    <div className="tracking-result-map">
+      <MapComponent markers={markers} height="340px" />
+      <p><MapPin size={15} />{location ? `Dernière position du livreur : ${dateTime(location.recordedAt)}` : status === 'LIVREE' ? 'Livraison terminée : le partage GPS est arrêté.' : 'La position du livreur s’affichera dès qu’un signal GPS sera disponible pendant la course.'}</p>
+      {outdated && <div className="tracking-old-signal" role="status"><AlertCircle size={16} />Signal ancien de plus de 3 minutes. Cette position n’est pas en temps réel.</div>}
+      {status === 'EN_ROUTE' && (
+        <div className="tracking-location-controls">
+          <button type="button" className="adm-secondary-button" disabled={finding} onClick={showPosition}>
+            <MapPin size={16} aria-hidden="true" />
+            {finding ? 'Localisation en cours…' : position ? 'Actualiser ma position' : 'Afficher ma position'}
+          </button>
+          {position && <button type="button" className="adm-text-button" onClick={() => { setPosition(null); setPositionError(''); }} disabled={finding}>Masquer ma position</button>}
+          {positionError && <div className="tracking-old-signal" role="status"><AlertCircle size={16} />{positionError}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function PublicTrackingPage() {
   const [params, setParams] = useSearchParams();
@@ -48,7 +107,6 @@ export default function PublicTrackingPage() {
   const error = result.code === requested ? result.error : '';
   const location = tracking?.status === 'EN_ROUTE' ? tracking.currentLocation : null;
   const outdated = !!location && (location.isOutdated || result.checkedAt - new Date(location.recordedAt).getTime() > 180000);
-  const markers = location ? [{ lat: location.latitude, lng: location.longitude, title: tracking.deliveryPerson?.nom ?? 'Livreur Livreo', details: `Dernier signal : ${dateTime(location.recordedAt)}`, isOutdated: outdated }] : [];
   const loading = !!requested && result.code !== requested;
 
   function retry() {
@@ -62,7 +120,7 @@ export default function PublicTrackingPage() {
     {tracking && <section className="tracking-result adm-panel"><div className="tracking-result-main"><div className={`tracking-result-icon ${['ECHEC', 'ANNULEE'].includes(tracking.status) ? 'failed' : ''}`}>{tracking.status === 'EN_ROUTE' ? <Truck size={28} /> : ['ECHEC', 'ANNULEE'].includes(tracking.status) ? <AlertCircle size={28} /> : <CheckCircle2 size={28} />}</div><h2>{messages[tracking.status] ?? 'Suivi de votre commande'}</h2><p>Code : <strong>{tracking.trackingCode}</strong></p>{deliveryPerson && <div className="tracking-driver">
       <strong>Livreur : {deliveryPerson.nom}</strong>
       {phone && <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`}><Phone size={16} aria-hidden="true" />{phone}</a>}
-    </div>}<div className="tracking-update"><RefreshCw size={13} />Actualisé le {dateTime(result.at)} · Toutes les 15 s</div>{tracking.failureReason && <p className="adm-feedback error">Motif : {tracking.failureReason}</p>}</div><div className="tracking-result-map"><MapComponent markers={markers} height="340px" /><p><MapPin size={15} />{location ? `Dernière position : ${dateTime(location.recordedAt)}` : tracking.status === 'LIVREE' ? 'Livraison terminée : le partage GPS est arrêté.' : 'La carte sera mise à jour quand le livreur démarrera la course et transmettra sa position.'}</p>{outdated && <div className="tracking-old-signal" role="status"><AlertCircle size={16} />Signal ancien de plus de 3 minutes. Cette position n’est pas en temps réel.</div>}</div></section>}
+    </div>}<div className="tracking-update"><RefreshCw size={13} />Actualisé le {dateTime(result.at)} · Toutes les 15 s</div>{tracking.failureReason && <p className="adm-feedback error">Motif : {tracking.failureReason}</p>}</div><TrackingMap key={requested + tracking.status} location={location} outdated={outdated} driverName={deliveryPerson?.nom} status={tracking.status} /></section>}
     {!tracking && !loading && <section className="adm-panel tracking-empty-map"><div><h2><MapPin size={19} />Carte de suivi</h2><p>La position de votre livreur s’affichera ici pendant la livraison, lorsqu’un signal GPS sera disponible.</p></div><MapComponent markers={[]} height="300px" /></section>}
     {tracking && <section className="tracking-information adm-panel"><div><h3><Package size={18} />Votre livraison</h3><dl><div><dt>Destinataire</dt><dd>{tracking.recipient}</dd></div><div><dt>Adresse</dt><dd>{tracking.deliveryAddress} · {tracking.zoneName}</dd></div>{tracking.deliveryDetails && <div><dt>Repère</dt><dd>{tracking.deliveryDetails}</dd></div>}<div><dt>Paiement</dt><dd>{tracking.paymentMethod === 'PREPAID' ? 'Déjà payé au vendeur' : `À la réception : ${money(tracking.totalAmount)}`}</dd></div></dl><p className="portal-muted">{tracking.items.map((item) => `${item.quantity} × ${item.productName}`).join(', ')}</p></div></section>}
     <footer className="tracking-footer"><span><ShieldCheck size={16} />Seules les informations associées à votre code sont affichées.</span><Link to="/">Retour à l’accueil<ArrowRight size={15} /></Link></footer>
