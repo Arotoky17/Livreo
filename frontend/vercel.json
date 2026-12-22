@@ -1,8 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
+  "headers": [
     {
-      "source": "/((?!(?:api|assets|icons|images)(?:/|$)).*)",
+      "source": "/(tracking|suivi)",
+      "has": [{ "type": "query", "key": "code" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
+  ],
+  "rewrites": [
+    { "source": "/(tracking|suivi)", "destination": "/tracking.html" },
+    { "source": "/(admin|seller|delivery|login|compte/mot-de-passe)", "destination": "/account.html" },
+    {
+      "source": "/((?!(?:api|assets|icons|images|robots.txt|sitemap.xml|tracking.html|account.html)(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

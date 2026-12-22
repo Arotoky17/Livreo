@@ -4,14 +4,43 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 import '../styles/LoginPage.css';
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, LockKeyhole, ShieldCheck } from 'lucide-react';
+import Logo from '../components/navigation/Logo.jsx';
+import '../styles/PasswordPage.css';
 
 const dashboardByRole = { ADMIN: '/admin', DELIVERY: '/delivery', SELLER: '/seller' };
+
+function PasswordField({ name, label, onChange, hint }) {
+  const [visible, setVisible] = useState(false);
+  const current = name === 'currentPassword';
+  const Icon = current ? KeyRound : LockKeyhole;
+  return (
+    <div className="login-control">
+      <label htmlFor={name}>{label}</label>
+      <div className="login-field">
+        <Icon size={18} aria-hidden="true" />
+        <input id={name} name={name} type={visible ? 'text' : 'password'}
+          autoComplete={current ? 'current-password' : 'new-password'}
+          aria-describedby={hint} required onChange={onChange} />
+        <button type="button" className="login-password-toggle"
+          aria-label={(visible ? 'Masquer ' : 'Afficher ') + label.toLowerCase()}
+          onClick={() => setVisible(value => !value)}>
+          {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function ChangePasswordPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const count = [...password].length;
+  const bytes = new TextEncoder().encode(password).length;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -19,6 +48,10 @@ export default function ChangePasswordPage() {
     const form = new FormData(event.currentTarget);
     const currentPassword = form.get('currentPassword');
     const newPassword = form.get('newPassword');
+    if ([...newPassword].length < 15 || new TextEncoder().encode(newPassword).length > 72) {
+      setError('Choisissez au moins 15 caractères, sans dépasser 72 octets.');
+      return;
+    }
     if (newPassword !== form.get('confirmation')) {
       setError('Les deux saisies du nouveau mot de passe doivent être identiques.');
       return;
@@ -37,40 +70,42 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-content">
-        <header className="login-header">
-          <Link className="login-back" to={dashboardByRole[user.role]}>Retour à mon espace</Link>
-        </header>
-        <section className="login-form-panel" aria-labelledby="password-title">
-          <h1 id="password-title">Changer mon mot de passe</h1>
-          <p className="login-intro" id="password-rules">Choisissez au moins 15 caractères (72 octets maximum). Vous devrez ensuite vous reconnecter sur vos appareils.</p>
-          {error && <Notification message={error} onClose={() => setError('')} />}
-          <form onSubmit={handleSubmit}>
-            <div className="login-control">
-              <label htmlFor="currentPassword">Mot de passe actuel</label>
-              <div className="login-field">
-                <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required />
-              </div>
+    <div className="password-page">
+      <header>
+        <Logo />
+        <Link to={dashboardByRole[user.role]}><ArrowLeft size={16} />Mon espace</Link>
+      </header>
+      <section aria-labelledby="password-title">
+        <div className="password-heading"><ShieldCheck size={22} />Sécurité du compte</div>
+        <h1 id="password-title">Changer mon mot de passe</h1>
+        <p>Après la modification, vous devrez vous reconnecter sur tous vos appareils.</p>
+        {error && <Notification message={error} onClose={() => setError('')} />}
+        <form onSubmit={handleSubmit}>
+          <PasswordField name="currentPassword" label="Mot de passe actuel" />
+          <div>
+            <PasswordField name="newPassword" label="Nouveau mot de passe" hint="password-rules"
+              onChange={event => setPassword(event.target.value)} />
+            <div id="password-rules" className="password-hints">
+              <span data-valid={count >= 15}>
+                {count >= 15 && <CheckCircle2 size={14} />}15 caractères minimum ({count})
+              </span>
+              <span data-invalid={bytes > 72}>{bytes} / 72 octets</span>
             </div>
-            <div className="login-control">
-              <label htmlFor="newPassword">Nouveau mot de passe</label>
-              <div className="login-field">
-                <input id="newPassword" name="newPassword" type="password" autoComplete="new-password" aria-describedby="password-rules" required />
-              </div>
+          </div>
+          <div>
+            <PasswordField name="confirmation" label="Confirmer le mot de passe" hint="password-match"
+              onChange={event => setRepeat(event.target.value)} />
+            <div id="password-match" aria-live="polite">
+              {repeat && <span data-valid={repeat === password} data-invalid={repeat !== password}>
+                {repeat === password ? 'Les mots de passe correspondent.' : 'Les mots de passe sont différents.'}
+              </span>}
             </div>
-            <div className="login-control">
-              <label htmlFor="confirmation">Confirmer le nouveau mot de passe</label>
-              <div className="login-field">
-                <input id="confirmation" name="confirmation" type="password" autoComplete="new-password" required />
-              </div>
-            </div>
-            <button type="submit" className="login-submit" disabled={busy}>
-              {busy ? 'Enregistrement…' : 'Enregistrer le nouveau mot de passe'}
-            </button>
-          </form>
-        </section>
-      </div>
+          </div>
+          <button type="submit" className="login-submit" disabled={busy}>
+            {busy ? 'Enregistrement…' : 'Enregistrer les modifications'}<ArrowRight size={18} />
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

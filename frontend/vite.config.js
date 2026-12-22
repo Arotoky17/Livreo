@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { seoPlugin } from './seoPlugin.js';
 
 // Vite serves HTML without a charset by default. Keep the UTF-8 contract explicit
 // for text responses in development and preview, without touching binary assets.
@@ -18,7 +19,7 @@ function utf8Responses(req, res, next) {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), {
+  plugins: [react(), tailwindcss(), seoPlugin(), {
     name: 'utf8-text-responses',
     configureServer(server) { server.middlewares.use(utf8Responses); },
     configurePreviewServer(server) { server.middlewares.use(utf8Responses); },

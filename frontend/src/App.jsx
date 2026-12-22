@@ -1,14 +1,15 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { metadataTags, pageMetadata } from './config/seo.js';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import Navbar from './components/navigation/Navbar.jsx';
 import HomePage from './pages/public/HomePage.jsx';
 import PublicTrackingPage from './pages/public/PublicTrackingPage.jsx';
 import LoginPage from './pages/public/LoginPage.jsx';
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import DeliveryDriverPage from './pages/delivery/DeliveryDriverPage.jsx';
-import SellerOrdersPage from './pages/seller/SellerOrdersPage.jsx';
+const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard.jsx'));
+const DeliveryDriverPage = React.lazy(() => import('./pages/delivery/DeliveryDriverPage.jsx'));
+const SellerOrdersPage = React.lazy(() => import('./pages/seller/SellerOrdersPage.jsx'));
 
 // Route gardée par rôle
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -30,13 +31,38 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/" replace />;
   }
 
-  return children;
+  return <React.Suspense fallback={<p role="status" className="p-6">Chargement de votre espace…</p>}>{children}</React.Suspense>;
 };
+
+function PageHead() {
+  const { pathname, search } = useLocation();
+  React.useEffect(() => {
+    const page = pageMetadata(pathname.replace(/\/+$/, '') || '/', search);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const origin = canonical ? new URL(canonical.href).origin : window.location.origin;
+    document.title = page.title;
+    document.querySelectorAll('meta[property="og:url"], meta[property="og:image"]').forEach(tag => tag.remove());
+    for (const [attribute, key, content] of metadataTags(page, origin)) {
+      const tag = document.querySelector(`meta[${attribute}="${key}"]`) || document.createElement('meta');
+      tag.setAttribute(attribute, key);
+      tag.content = content;
+      if (!tag.isConnected) document.head.append(tag);
+    }
+    if (page.path) {
+      const link = canonical || document.createElement('link');
+      link.rel = 'canonical';
+      link.href = origin + page.path;
+      if (!canonical) document.head.append(link);
+    } else canonical?.remove();
+  }, [pathname, search]);
+  return null;
+}
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <PageHead />
         <div className="min-h-screen bg-slate-50 flex flex-col text-slate-900">
           <Navbar />
           <main className="flex-1">

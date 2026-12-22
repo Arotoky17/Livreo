@@ -26,7 +26,7 @@ html, body {
   box-shadow: none;
 }
 
-#root :is(.adm-profile, .portal-back, .login-password-toggle,
+#root :is(.adm-profile, .portal-back, .login-password-toggle, .adm-view-deliveries, .tour-detail,
   .portal-recent-list > button, .adm-modal button[aria-label="Fermer"],
   .leaflet-popup-close-button):not(:focus-visible) {
   outline: none;

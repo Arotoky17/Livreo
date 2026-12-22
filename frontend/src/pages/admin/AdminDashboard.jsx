@@ -162,7 +162,7 @@ export default function AdminDashboard() {
     const total = stats ? deliverySummary.reduce((sum, [, field]) => sum + stats[field], 0) : 0;
     return (
       <Panel title="Bilan des livraisons" icon={Truck} action={
-        <button className="adm-text-button" onClick={() => go('delivery-list')}>Voir les livraisons<ArrowRight size={14} /></button>
+        <button className="adm-text-button adm-view-deliveries" onClick={() => go('delivery-list')}>Voir les livraisons<ArrowRight size={14} /></button>
       }>
         {stats ? (
           <ul className="adm-delivery-summary">
