@@ -250,9 +250,6 @@ export default function AdminDashboard() {
           })}
         </nav>
         <footer>
-          <Link to="/compte/mot-de-passe" title="Changer mon mot de passe" aria-label="Changer mon mot de passe">
-            <ShieldCheck size={18} /><span>Changer mon mot de passe</span>
-          </Link>
           <Link to="/" title="Retour à l’accueil" aria-label="Retour à l’accueil">
             <ArrowRight size={18} /><span>Retour à l’accueil</span>
           </Link>
