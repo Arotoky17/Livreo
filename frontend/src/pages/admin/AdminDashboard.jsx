@@ -62,6 +62,8 @@ export default function AdminDashboard() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [days, setDays] = useState(7);
+  const [compact, setCompact] = useState(false);
+  const [expandedGroup, setExpandedGroup] = useState(() => navigationGroups.find(([, , keys]) => keys.includes(section))?.[0]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [modal, setModal] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -73,17 +75,23 @@ export default function AdminDashboard() {
   const menuButtonRef = useRef(null);
   useEffect(() => {
     if (!sidebarOpen) return;
+    const trigger = menuButtonRef.current;
+    menuRef.current?.querySelector('button')?.focus();
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnResize = () => setSidebarOpen(false);
+    desktop.addEventListener('change', closeOnResize);
     function closeOnOutsidePress(event) {
       if (!menuRef.current?.contains(event.target)) setSidebarOpen(false);
     }
     function closeOnEscape(event) {
       if (event.key !== 'Escape') return;
       setSidebarOpen(false);
-      menuButtonRef.current?.focus();
     }
     document.addEventListener('pointerdown', closeOnOutsidePress);
     document.addEventListener('keydown', closeOnEscape);
     return () => {
+      desktop.removeEventListener('change', closeOnResize);
+      if (!desktop.matches) trigger?.focus();
       document.removeEventListener('pointerdown', closeOnOutsidePress);
       document.removeEventListener('keydown', closeOnEscape);
     };
@@ -111,7 +119,9 @@ export default function AdminDashboard() {
   }, [loadData, abortPending]);
   const progress = useStatisticsIntro(Boolean(data.stats));
   const refresh = () => { setLoading(true); void loadData(); };
-  const go = (key, code) => { setParams(key === 'dashboard' ? {} : { section: key, ...(code && { code }) }); setQuery(''); setStatus(''); setPage(1); setSidebarOpen(false); };
+  const go = (key, code) => {
+    setExpandedGroup(navigationGroups.find(([, , keys]) => keys.includes(key))?.[0]);
+    setParams(key === 'dashboard' ? {} : { section: key, ...(code && { code }) }); setQuery(''); setStatus(''); setPage(1); setSidebarOpen(false); };
   function followDelivery(code) {
     go('map', code);
     setModal(null);
@@ -198,39 +208,74 @@ export default function AdminDashboard() {
     return <div className="adm-activity">{rows.map((item) => <button key={item.id} className="adm-activity-item" onClick={() => showOrder(item.order)}><span className={`adm-event-icon status-${item.status}`}>{item.status === 'LIVREE' ? <CheckCircle2 size={17} /> : item.status === 'ECHEC' ? <AlertCircle size={17} /> : <ShoppingCart size={17} />}</span><span>{item.text}<small>{dateTime(item.at)}</small></span><ChevronRight size={15} /></button>)}{!rows.length && <Empty>Aucune activité disponible.</Empty>}</div>;
   }
   return (
-    <div className={`admin-app admin-portal ${theme.dark ? 'portal-dark' : ''}`}>
-      <div className="adm-workspace">
+    <div className={`admin-app admin-portal ${theme.dark ? 'portal-dark' : ''} ${compact ? 'admin-compact' : ''}`}>
+      {sidebarOpen && <div className="adm-sidebar-overlay" aria-hidden="true" />}
+      <aside id="admin-navigation" ref={menuRef} aria-label="Navigation administrateur"
+        className={`adm-sidebar admin-navigation ${sidebarOpen ? 'is-open' : ''}`}>
+        <div className="adm-brand">
+          <Logo />
+          <button className="admin-mobile-trigger" aria-label="Fermer le menu" onClick={() => setSidebarOpen(false)}><X size={20} /></button>
+        </div>
+        <nav aria-label="Sections">
+          {sidebar.map(key => {
+            const [, label, Icon] = navigation.find(([entry]) => entry === key);
+            const category = navigationGroups.find(([first]) => first === key);
+            const title = category?.[1] ?? label;
+            const active = (group?.[0] ?? section) === key;
+            const expanded = category && expandedGroup === key && (!compact || sidebarOpen);
+            return (
+              <div key={key}>
+                <button title={title} aria-label={title} className={active ? 'active' : ''}
+                  aria-current={!category && active ? 'page' : undefined}
+                  aria-expanded={expanded}
+                  onClick={() => {
+                    if (!category) return go(key);
+                    if (!sidebarOpen) setCompact(false);
+                    setExpandedGroup(expanded ? null : key);
+                  }}>
+                  <Icon size={19} /><span>{title}</span>
+                  {key === 'orders' && pending > 0 && <b>{pending}</b>}
+                  {category && <ChevronDown className="admin-chevron" size={15} />}
+                </button>
+                {expanded && <div className="admin-subnav">
+                  {category[2].map(child => (
+                    <button key={child} aria-current={section === child ? 'page' : undefined}
+                      onClick={() => go(child)}>
+                      {sectionLabels[child] ?? navigation.find(([entry]) => entry === child)[1]}
+                    </button>
+                  ))}
+                </div>}
+              </div>
+            );
+          })}
+        </nav>
+        <footer>
+          <Link to="/compte/mot-de-passe" title="Changer mon mot de passe" aria-label="Changer mon mot de passe">
+            <ShieldCheck size={18} /><span>Changer mon mot de passe</span>
+          </Link>
+          <Link to="/" title="Retour à l’accueil" aria-label="Retour à l’accueil">
+            <ArrowRight size={18} /><span>Retour à l’accueil</span>
+          </Link>
+          <button title="Déconnexion" aria-label="Déconnexion" onClick={() => { logout(); navigate('/login'); }}>
+            <LogOut size={18} /><span>Déconnexion</span>
+          </button>
+        </footer>
+      </aside>
+      <div className="adm-workspace" inert={sidebarOpen}>
         <header className="adm-topbar">
-          <div className="adm-floating-menu" ref={menuRef} onBlur={(event) => {
-            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setSidebarOpen(false);
-          }}>
-            <button type="button" className="adm-icon-button" ref={menuButtonRef}
-              onClick={() => setSidebarOpen((open) => !open)}
-              aria-label="Menu de navigation" aria-expanded={sidebarOpen}
-              aria-controls={sidebarOpen ? 'admin-navigation' : undefined}>
-              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-            {sidebarOpen && (
-              <aside id="admin-navigation" className="adm-sidebar" aria-label="Navigation administrateur">
-                <div className="adm-brand"><Logo /><span>Livraison · Suivi · Confiance</span></div>
-                <nav>{sidebar.map((key) => navigation.find(([entry]) => entry === key)).map(([key, label, Icon]) => {
-                  const active = (group?.[0] ?? section) === key;
-                  const groupLabel = navigationGroups.find(([first]) => first === key)?.[1];
-                  return <button key={key} className={active ? 'active' : ''} onClick={() => { menuButtonRef.current?.focus(); go(key); }} aria-current={active ? (groupLabel ? 'true' : 'page') : undefined}><Icon size={18} /><span>{groupLabel ?? label}</span>{key === 'orders' && pending > 0 && <b>{pending}</b>}</button>;
-                })}</nav>
-                <Link className="adm-back-home" to="/compte/mot-de-passe"><ShieldCheck size={16} />Changer mon mot de passe</Link>
-                <button className="adm-logout" onClick={() => { logout(); navigate('/login'); }}><LogOut size={18} />Déconnexion</button>
-                <Link className="adm-back-home" to="/">Retour à l’accueil<ArrowRight size={14} /></Link>
-              </aside>
-            )}
-          </div>
+          <button className="adm-icon-button admin-mobile-trigger" ref={menuButtonRef}
+            aria-label="Ouvrir le menu" aria-controls="admin-navigation" aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
+          <button className="adm-icon-button admin-desktop-trigger" aria-controls="admin-navigation"
+            aria-label={compact ? 'Développer le menu' : 'Réduire le menu'} aria-expanded={!compact}
+            onClick={() => setCompact(value => !value)}>
+            {compact ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+          </button>
           <form className="adm-search" onSubmit={(event) => { event.preventDefault(); if (section === 'dashboard') { setParams({ section: 'orders' }); setPage(1); } }}><Search size={18} /><input aria-label="Rechercher dans la section" placeholder={['drivers', 'sellers'].includes(section) ? 'Rechercher un nom, un email, un téléphone…' : 'Rechercher une commande, un livreur…'} value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />{query && <button type="button" onClick={() => { setQuery(''); setPage(1); }} aria-label="Effacer la recherche"><X size={15} /></button>}</form><div className="adm-topbar-right"><ThemeToggle {...theme} /><button className="adm-notification adm-icon-button" onClick={() => go('activity')} aria-label="Voir l’activité récente"><Bell size={20} />{pending > 0 && <b>{pending}</b>}</button><AdminAccount firstName={firstName} /></div></header>
         <main className="adm-main">
           <div className="adm-page-heading"><div className={financeSection ? "fin-heading" : undefined}>{financeSection && <span className="fin-heading-icon"><Wallet size={24} /></span>}<div><span className="adm-eyebrow">ESPACE ADMINISTRATION</span><h1>{section === 'dashboard' ? <><span className="adm-wave" aria-hidden="true">👋</span>Bonjour {firstName} !</> : financeSection ? 'Encaissements / Reversements' : heading}</h1><p>{section === 'dashboard' ? 'Voici un aperçu de votre activité.' : financeSection ? 'Consultez les encaissements de vos livraisons et les montants à reverser.' : 'Organisez et suivez vos livraisons au même endroit.'}</p></div></div><div className="adm-heading-actions"><span className="adm-date"><CalendarDays size={16} />{updatedAt ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Indian/Antananarivo', day: 'numeric', month: 'long', year: 'numeric' }).format(updatedAt) : 'Chargement…'}</span><button className="adm-icon-button" disabled={loading || busy} onClick={refresh} aria-label="Actualiser les données"><RefreshCw className={loading ? 'adm-spinning' : ''} size={18} /></button></div></div>
           {loading && !updatedAt && <Notification type="info" message="Chargement des données Livreo…" />}
-          {group && !financeSection && <nav className="adm-section-nav" aria-label={group[1]}>
-            {group[2].map((key) => <button type="button" key={key} className={key === section ? 'adm-primary-button' : 'adm-secondary-button'} aria-current={key === section ? 'page' : undefined} onClick={() => go(key)}>{sectionLabels[key] ?? navigation.find(([entry]) => entry === key)[1]}</button>)}
-          </nav>}
+
           <ActivityNotifications refresh={loadData} />
           {failures.length > 0 && <Notification message={`Chargement impossible : ${failures.join(', ')}. Les dernières données disponibles sont conservées.`} retry={refresh} busy={loading} />}
           {notice && <Notification type={notice.type} message={notice.text} onClose={() => setNotice(null)} />}
