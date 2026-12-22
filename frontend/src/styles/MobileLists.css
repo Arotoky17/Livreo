@@ -25,7 +25,7 @@
   .admin-app .adm-table-scroll .adm-table {
     display: block;
     min-width: 0;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.45;
   }
   /* Keep column headings available to screen readers. */
@@ -59,7 +59,7 @@
     padding: 12px 0;
     margin-bottom: 5px;
     border-bottom: 1px solid var(--adm-border);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 650;
   }
   .adm-table td:first-child strong { font-size: inherit; }
@@ -71,13 +71,13 @@
   }
   .adm-table td[data-label]::before {
     content: attr(data-label);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: color-mix(in srgb, var(--adm-ink) 40%, var(--adm-muted));
   }
   .adm-table td[data-label] > * { grid-column: 2; justify-self: start; }
   .admin-app .adm-table tbody td small {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
     max-width: none;
     color: color-mix(in srgb, var(--adm-ink) 35%, var(--adm-muted));
@@ -105,6 +105,6 @@
   }
   .admin-app .driver-course-bottom button { width: 100%; min-height: 44px; }
   .admin-app .driver-course p, .admin-app .portal-recent-list small,
-  .admin-app .adm-timeline small, .admin-app .adm-timeline p { font-size: 12px; }
+  .admin-app .adm-timeline small, .admin-app .adm-timeline p { font-size: 13px; }
   .adm-timeline li > span { box-shadow: 0 0 0 4px var(--adm-border); }
 }
