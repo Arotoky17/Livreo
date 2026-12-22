@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Logo from './Logo.jsx';
+import ThemeToggle from '../ui/ThemeToggle.jsx';
 import {
   Home,
   Search,
@@ -20,6 +21,11 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [night, setNight] = useState(() => localStorage.getItem('livreo-home-theme') !== 'light');
+  function toggleHomeTheme() {
+    localStorage.setItem('livreo-home-theme', night ? 'light' : 'dark');
+    setNight(!night);
+  }
   const menuButton = useRef(null);
   const pathname = location.pathname.replace(/\/+$/, '') || '/';
   const isHome = ['/', '/a-propos', '/contact'].includes(pathname);
@@ -33,7 +39,7 @@ export default function Navbar() {
   if (['/admin', '/delivery', '/seller', '/login', '/compte/mot-de-passe'].includes(pathname)) return null;
 
   return (
-    <header className={`${isHome ? 'landing-header' : 'sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-100'} z-40`}
+    <header data-night={isHome && night} className={`${isHome ? 'landing-header' : 'sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-100'} z-40`}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && menuOpen) {
           setMenuOpen(false);
@@ -106,6 +112,7 @@ export default function Navbar() {
 
         {/* 3. Bouton Droit : Connexion Admin / Espace Utilisateur */}
         <div className="flex items-center gap-3">
+          {isHome && <ThemeToggle dark={night} toggleTheme={toggleHomeTheme} />}
           {user && !isAdmin ? (
             <div className="flex items-center gap-3">
               {/* Liens rapides selon le rôle */}
