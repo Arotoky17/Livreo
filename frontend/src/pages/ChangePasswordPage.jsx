@@ -1,3 +1,4 @@
+import Notification from '../components/ui/Notification.jsx';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -44,7 +45,7 @@ export default function ChangePasswordPage() {
         <section className="login-form-panel" aria-labelledby="password-title">
           <h1 id="password-title">Changer mon mot de passe</h1>
           <p className="login-intro" id="password-rules">Choisissez au moins 15 caractères (72 octets maximum). Vous devrez ensuite vous reconnecter sur vos appareils.</p>
-          {error && <p className="login-notice login-notice--error" role="alert">{error}</p>}
+          {error && <Notification message={error} onClose={() => setError('')} />}
           <form onSubmit={handleSubmit}>
             <div className="login-control">
               <label htmlFor="currentPassword">Mot de passe actuel</label>

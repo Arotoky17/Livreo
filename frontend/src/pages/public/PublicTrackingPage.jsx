@@ -1,3 +1,4 @@
+import Notification from '../../components/ui/Notification.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Package, MapPin, CheckCircle2, AlertCircle, RefreshCw, Truck, Phone, ShieldCheck, ArrowRight } from 'lucide-react';
@@ -61,7 +62,7 @@ function TrackingMap({ location, outdated, driverName, status }) {
     <div className="tracking-result-map">
       <MapComponent markers={markers} height="340px" />
       <p><MapPin size={15} />{location ? `Dernière position du livreur : ${dateTime(location.recordedAt)}` : status === 'LIVREE' ? 'Livraison terminée : le partage GPS est arrêté.' : 'La position du livreur s’affichera dès qu’un signal GPS sera disponible pendant la course.'}</p>
-      {outdated && <div className="tracking-old-signal" role="status"><AlertCircle size={16} />Signal ancien de plus de 3 minutes. Cette position n’est pas en temps réel.</div>}
+      {outdated && <Notification type="info" message="Signal ancien de plus de 3 minutes. Cette position n’est pas en temps réel." />}
       {status === 'EN_ROUTE' && (
         <div className="tracking-location-controls">
           <button type="button" className="adm-secondary-button" disabled={finding} onClick={showPosition}>
@@ -69,7 +70,7 @@ function TrackingMap({ location, outdated, driverName, status }) {
             {finding ? 'Localisation en cours…' : position ? 'Actualiser ma position' : 'Afficher ma position'}
           </button>
           {position && <button type="button" className="adm-text-button" onClick={() => { setPosition(null); setPositionError(''); }} disabled={finding}>Masquer ma position</button>}
-          {positionError && <div className="tracking-old-signal" role="status"><AlertCircle size={16} />{positionError}</div>}
+          {positionError && <Notification message={positionError} />}
         </div>
       )}
     </div>
@@ -115,8 +116,8 @@ export default function PublicTrackingPage() {
   }
   return <main className="admin-app public-tracking"><div className="tracking-container">
     <section className="tracking-search-card"><div><span className="tracking-label"><ShieldCheck size={16} />Sans compte · Suivi sécurisé par code</span><h1>Suivez votre commande</h1><p>Entrez le code transmis par votre vendeur pour connaître l’état de votre livraison.</p><form onSubmit={(event) => { event.preventDefault(); const code = input.trim().toUpperCase(); if (!code) return; if (code === requested) retry(); else setParams({ code }); }}><label><Search size={19} /><span className="sr-only">Code de suivi</span><input required aria-label="Code de suivi" value={input} onChange={(event) => setDraft({ forCode: requested, value: event.target.value })} placeholder="Code de suivi : LIV-XXXXX" autoComplete="off" spellCheck={false} /></label><button className="adm-primary-button" type="submit"><Search size={18} />Suivre</button></form></div><div className="tracking-package-art" aria-hidden="true"><MapPin /><Package /><span><CheckCircle2 size={21} />Votre colis, en toute confiance</span></div></section>
-    {loading && <p className="adm-feedback" role="status">Recherche de votre livraison…</p>}
-    {error && <div className="adm-feedback error" role="alert"><AlertCircle size={19} /><span>{error}</span><button onClick={retry}>Réessayer</button></div>}
+    {loading && <Notification type="info" message="Recherche de votre livraison…" />}
+    {error && <Notification message={error} retry={retry} />}
     {tracking && <section className="tracking-result adm-panel"><div className="tracking-result-main"><div className={`tracking-result-icon ${['ECHEC', 'ANNULEE'].includes(tracking.status) ? 'failed' : ''}`}>{tracking.status === 'EN_ROUTE' ? <Truck size={28} /> : ['ECHEC', 'ANNULEE'].includes(tracking.status) ? <AlertCircle size={28} /> : <CheckCircle2 size={28} />}</div><h2>{messages[tracking.status] ?? 'Suivi de votre commande'}</h2><p>Code : <strong>{tracking.trackingCode}</strong></p>{deliveryPerson && <div className="tracking-driver">
       <strong>Livreur : {deliveryPerson.nom}</strong>
       {phone && <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`}><Phone size={16} aria-hidden="true" />{phone}</a>}

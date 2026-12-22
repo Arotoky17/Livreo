@@ -101,8 +101,8 @@ export default function AdminFinances({ deliveries, section, onSection, onDetail
         <table className="adm-table">
           <thead><tr><th scope="col">#</th>{headers.map((header) => <th scope="col" key={header}>{header}</th>)}{!payouts && <th scope="col">Actions</th>}</tr></thead>
           <tbody>{rows.slice(offset, offset + pageSize).map((row, index) => <tr key={row.id}>
-            <td>{offset + index + 1}</td>
-            {row.cells.map((cell, column) => <td key={headers[column]} className="adm-nowrap">
+            <td>N° {offset + index + 1}</td>
+            {row.cells.map((cell, column) => <td data-label={headers[column]} key={headers[column]} className="adm-nowrap">
               {!payouts && column === 1 ? <span className="fin-code">{cell}</span>
                 : !payouts && column === 7 ? <span className="fin-status">{cell}</span>
                 : (payouts ? column >= 2 : column >= 4) ? money(cell) : cell}

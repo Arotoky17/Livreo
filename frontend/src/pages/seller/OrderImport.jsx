@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿import Notification from '../../components/ui/Notification.jsx';
+import { useState } from 'react';
 import { FileUp, Plus, Trash2 } from 'lucide-react';
 import api from '../../services/api.js';
 import { money } from '../../utils/adminMetrics.js';
@@ -123,7 +124,7 @@ export default function OrderImport({ zones, onImported }) {
         </button>
       </div>
 
-      {error && <p className="adm-feedback error" role="alert">{error}</p>}
+      {error && <Notification message={error} onClose={() => setError('')} />}
       {orders.length > 0 && (
         <form className="wizard-form" onSubmit={submit}>
           <h2>Aperçu · {orders.length} commande(s)</h2>

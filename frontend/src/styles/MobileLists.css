@@ -1,0 +1,110 @@
+@media (max-width: 767px) {
+  html, body { overflow-x: clip; }
+  #root { overflow-wrap: anywhere; }
+  #root :is(input, select, textarea, button, fieldset) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-app :is(.adm-toolbar, .adm-toolbar label, .adm-page-heading,
+    .fin-switch, .fin-pagination, .fin-filters, .adm-row-actions) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-app :is(.adm-toolbar > *, .portal-search, .adm-panel-heading > *,
+    .adm-order-detail dd, .driver-course, .driver-course > div > div) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .admin-app .portal-search { width: 100%; }
+  .admin-app :is(.adm-nowrap, .adm-reference, .adm-badge, .adm-toolbar label) {
+    white-space: normal;
+  }
+
+  .admin-app .adm-table-scroll { overflow: visible; }
+  .admin-app .adm-table-scroll .adm-table {
+    display: block;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  /* Keep column headings available to screen readers. */
+  .adm-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .adm-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .admin-app .adm-table tbody tr {
+    display: block;
+    border: 1px solid var(--adm-border);
+    border-radius: 14px;
+    box-shadow: 0 3px 10px #17265108;
+    padding: 0 13px 8px;
+  }
+  .admin-app .adm-table tbody td {
+    display: block;
+    padding: 5px 0;
+    border: 0;
+    white-space: normal;
+  }
+  .admin-app .adm-table tbody td:first-child {
+    padding: 12px 0;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--adm-border);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .adm-table td:first-child strong { font-size: inherit; }
+  .admin-app .adm-table tbody td[data-label] {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: baseline;
+  }
+  .adm-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--adm-ink) 40%, var(--adm-muted));
+  }
+  .adm-table td[data-label] > * { grid-column: 2; justify-self: start; }
+  .admin-app .adm-table tbody td small {
+    font-size: 12px;
+    font-weight: 400;
+    max-width: none;
+    color: color-mix(in srgb, var(--adm-ink) 35%, var(--adm-muted));
+  }
+  .admin-app .adm-table tbody td:last-child:not([data-label]) {
+    border-top: 1px solid var(--adm-border);
+    margin-top: 6px;
+    padding: 10px 0 2px;
+    text-align: right;
+  }
+  .adm-table .adm-row-actions { justify-content: flex-end; }
+  .admin-app .adm-table td :is(button, a) { min-height: 42px; min-width: 42px; }
+
+  .admin-app .portal-recent-list > button,
+  .admin-app .driver-course > div:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+    text-align: left;
+  }
+  .admin-app :is(.portal-recent-list, .driver-course) .adm-badge {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+  }
+  .admin-app .driver-course-bottom button { width: 100%; min-height: 44px; }
+  .admin-app .driver-course p, .admin-app .portal-recent-list small,
+  .admin-app .adm-timeline small, .admin-app .adm-timeline p { font-size: 12px; }
+  .adm-timeline li > span { box-shadow: 0 0 0 4px var(--adm-border); }
+}

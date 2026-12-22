@@ -1,6 +1,7 @@
+import Notification from '../../components/ui/Notification.jsx';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, PackageSearch } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, PackageSearch } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Logo from '../../components/navigation/Logo.jsx';
 import '../../styles/LoginPage.css';
@@ -52,16 +53,14 @@ export default function LoginPage() {
           <h1 id="login-title">Connexion</h1>
 
           {error && (
-            <p className="login-notice login-notice--error" role="alert">
-              <AlertCircle size={18} aria-hidden="true" /> {error}
-            </p>
+            <Notification message={error} onClose={() => setError('')} />
           )}
           {params.has('expired') && !error && (
-            <p className="login-notice" role="status">Votre session a expiré. Reconnectez-vous.</p>
+            <Notification type="info" message="Votre session a expiré. Reconnectez-vous." />
           )}
 
           {state?.passwordChanged && !error && (
-            <p className="login-notice" role="status">Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.</p>
+            <Notification type="success" message="Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe." />
           )}
 
           <form onSubmit={handleSubmit}>

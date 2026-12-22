@@ -6,8 +6,12 @@ import orderRoutes from './commande.routes.js';
 import deliveryRoutes from './livraison.routes.js';
 import trackingRoutes from './suivi.routes.js';
 import statsRoutes from './statistiques.routes.js';
+import { authenticate } from '../middlewares/auth.middleware.js';
+import { authorize } from '../middlewares/role.middleware.js';
+import { notifications } from '../controllers/notifications.js';
 
 const router = Router();
+router.get('/notifications', authenticate, authorize('ADMIN', 'SELLER', 'DELIVERY'), notifications);
 
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);

@@ -44,6 +44,31 @@
 .adm-topbar-right { display: flex; align-items: center; gap: 25px; margin-left: auto; }
 .adm-profile { display: flex; align-items: center; gap: 9px; font-weight: 650; white-space: nowrap; }
 .adm-profile small { display: block; color: var(--adm-muted); font-size: 10px; font-weight: 400; }
+.adm-account { position: relative; }
+.adm-account .adm-profile { text-align: left; min-height: 40px; }
+.adm-account .adm-profile[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.adm-account-links {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(245px, calc(100vw - 32px));
+  padding: 6px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 30px #11265226;
+}
+.portal-dark .adm-account-links { background: #223451; }
+.adm-account-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 10px;
+  border-radius: 10px;
+  color: var(--adm-ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+.adm-account-links a:hover { background: var(--adm-border); }
 .adm-avatar { display: inline-grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: linear-gradient(135deg, #e3efff, #a6c8ff); border: 2px solid white; box-shadow: 0 0 0 1px #e0e9fa; color: #1f5caa; font-size: 14px; font-weight: 750; flex-shrink: 0; }
 .adm-avatar.small { width: 30px; height: 30px; font-size: 12px; }
 .adm-notification { position: relative; }

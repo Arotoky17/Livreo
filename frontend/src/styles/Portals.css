@@ -81,8 +81,8 @@
 
 .driver-portal .driver-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .driver-portal .driver-gps.enabled { color: #006554; background: #dcf8ef; border-color: #a7e8d6; }
-.driver-course[data-status="EN_ROUTE"] { border-color: #65cbb6; background: #f2fcf9; }
-.driver-course[data-status="AFFECTEE"] { border-inline-start: 3px solid #d99a28; }
+.driver-course-list .driver-course { border: 0; }
+.driver-course[data-status="EN_ROUTE"] { background: #f2fcf9; }
 .driver-course[data-status="EN_ROUTE"] .adm-secondary-button { color: #006554; background: #dcf8ef; }
 .driver-detail .portal-profile a[href^="tel:"] {
   display: inline-flex;
@@ -151,3 +151,10 @@
 
 .tracking-location-controls > button { min-height: 44px; }
 .tracking-location-controls > [role="status"] { flex-basis: 100%; }
+
+.driver-completed {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--adm-ink) 40%, var(--adm-muted));
+}

@@ -1,5 +1,6 @@
-﻿import { useRef, useState } from 'react';
-import { Camera, Upload, Trash2, CheckCircle2 } from 'lucide-react';
+﻿import Notification from '../ui/Notification.jsx';
+import { useRef, useState } from 'react';
+import { Camera, Upload, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { prepareProfilePhoto } from '../../services/profilePhoto.js';
 import Avatar from './Avatar.jsx';
@@ -32,7 +33,7 @@ export default function ProfilePhotoEditor() {
       <input ref={input} className="sr-only" aria-label="Choisir une photo de profil" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(event) => { void choose(event.target.files?.[0]); event.target.value = ''; }} />
       <div className="profile-photo-actions"><button className="adm-secondary-button" type="button" disabled={busy} onClick={() => input.current?.click()}><Upload size={15} />{preparing ? 'Préparation…' : user.avatarUrl ? 'Changer la photo' : 'Ajouter une photo'}</button>{preview && <><button className="adm-primary-button" type="button" disabled={busy} onClick={() => save()}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button><button className="adm-secondary-button" type="button" disabled={busy} onClick={() => { selection.current++; setPreview(null); }}>Annuler</button></>}{user.avatarUrl && !preview && <button className="profile-photo-remove" type="button" disabled={busy} onClick={() => save(true)}><Trash2 size={15} />Supprimer</button>}</div>
       {preview && <p className="profile-photo-hint">Aperçu : cliquez sur « Enregistrer » pour confirmer.</p>}
-      {error && <p className="portal-error-text" role="alert">{error}</p>}{success && <p className="profile-photo-success" role="status"><CheckCircle2 size={15} />{success}</p>}
+      {error && <Notification message={error} onClose={() => setError('')} />}{success && <Notification type="success" message={success} onClose={() => setSuccess('')} />}
     </div>
   </section>;
 }

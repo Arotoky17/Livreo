@@ -19,6 +19,19 @@ html, body {
   outline-color: #b8c5d6;
 }
 
+#root :is(.adm-profile, .adm-profile .adm-avatar, .portal-back,
+  .login-password-toggle, .portal-recent-list > button,
+  .adm-modal button[aria-label="Fermer"], .leaflet-popup-close-button) {
+  border: 0;
+  box-shadow: none;
+}
+
+#root :is(.adm-profile, .portal-back, .login-password-toggle,
+  .portal-recent-list > button, .adm-modal button[aria-label="Fermer"],
+  .leaflet-popup-close-button):not(:focus-visible) {
+  outline: none;
+}
+
 /* Fix z-index pour Leaflet */
 .leaflet-pane {
   z-index: 10 !important;
