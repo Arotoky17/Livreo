@@ -1,3 +1,4 @@
+import { ENV } from './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -9,15 +10,30 @@ const app = express();
 // Middlewares globaux
 app.use(
   cors({
-    origin: '*', // Permet les tests locaux et multi-appareils (smartphone sur le même Wi-Fi)
+    origin: ENV.CORS_ORIGIN.split(',').map(v=>v.trim()).filter(v=>v && v !== '*'),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
 
-app.use(express.json());
+app.disable('x-powered-by');
+app.use((req,res,next)=>{
+  res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+  next();
+});
+if (process.env.TRUST_PROXY_HOPS === '1') app.set('trust proxy',1);
+const attempts = new Map();
+setInterval(()=>{ for (const [key,v] of attempts) if (v.until <= Date.now()) attempts.delete(key); },60000).unref();
+app.use(['/api/auth/login','/api/tracking'],(req,res,next)=>{
+  const key = req.baseUrl.toLowerCase() + req.ip;
+  let v = attempts.get(key);
+  if (!v || v.until <= Date.now()) attempts.set(key,v={count:0,until:Date.now()+60000});
+  if (++v.count > (key.includes('login') ? 15 : 90)) return res.status(429).json({message:'Trop de requêtes. Réessayez dans une minute.'});
+  next();
+});
+app.use(express.json({limit:'1mb'}));
 app.use(express.urlencoded({ extended: true }));
-app.use(morgan('dev'));
+app.use(morgan(':method :status :response-time ms'));
 
 // Déclaration des routes de l'API
 app.use('/api', routes);

@@ -1,9 +1,10 @@
+import {zone as zoneSchema} from '../services/operations.js';
 import prisma from '../config/db.js';
 
 export const getZones = async (req, res, next) => {
   try {
     const zones = await prisma.zone.findMany({
-      where: { isActive: true },
+      where: req.user.role === 'ADMIN' ? {} : { isActive: true },
       orderBy: { nom: 'asc' },
     });
 
@@ -18,7 +19,7 @@ export const getZones = async (req, res, next) => {
 
 export const createZone = async (req, res, next) => {
   try {
-    const { nom, description, fraisLivraison } = req.body;
+    const { nom, description, fraisLivraison } = zoneSchema.parse(req.body);
 
     if (!nom || fraisLivraison === undefined) {
       return res.status(400).json({

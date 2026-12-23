@@ -9,8 +9,8 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', {
 });
 const pageSize = 5;
 const periods = [['all', 'Toute la période'], ['month', 'Ce mois-ci'], ['30', '30 derniers jours'], ['7', '7 derniers jours']];
-const collectionHeaders = ['Date', 'Livraison', 'Livreur', 'Vendeur', 'Montant', 'Frais', 'Net à reverser', 'Statut'];
-const payoutHeaders = ['Vendeur', 'Livraisons encaissées', 'Montant encaissé', 'Frais', 'Net à reverser'];
+const collectionHeaders = ['Date', 'Livraison', 'Livreur', 'Vendeur', 'Montant', 'Frais', 'Net calculé', 'Statut'];
+const payoutHeaders = ['Vendeur', 'Livraisons encaissées', 'Montant encaissé', 'Frais', 'Net calculé'];
 
 function exportCsv(name, headers, rows) {
   const escape = (value) => {
@@ -73,7 +73,7 @@ export default function AdminFinances({ deliveries, section, onSection, onDetail
   return <div className="adm-finances">
     <div className="fin-metrics stats-refresh" key={now}>
       {[[Wallet, 'Total encaissé', totals.collected, 'blue'], [Truck, 'Frais de livraison', totals.fees, 'violet'],
-        [Banknote, 'Montant à reverser', totals.due, 'green'], [Store, 'Vendeurs concernés', balances.length, 'teal']].map(([Icon, label, value, tone]) =>
+        [Banknote, 'Net avant règlements', totals.due, 'green'], [Store, 'Vendeurs concernés', balances.length, 'teal']].map(([Icon, label, value, tone]) =>
         <section key={label} className={`fin-metric fin-${tone}`}>
           <span className="fin-metric-icon"><Icon size={20} /></span>
           <div><h2>{label}</h2><strong>{deliveries == null ? '—' : tone === 'teal' ? value : money(value)}</strong></div>
@@ -96,7 +96,7 @@ export default function AdminFinances({ deliveries, section, onSection, onDetail
         <h2><List size={20} />{payouts ? 'Reversements par vendeur' : 'Liste des encaissements'}</h2>
         <label className="fin-search"><Search size={16} /><input aria-label="Rechercher dans les finances" placeholder={payouts ? 'Rechercher un vendeur…' : 'Rechercher un encaissement…'} value={search} onChange={(event) => updateFilter(setSearch, event.target.value)} /></label>
       </header>
-      {payouts && <p className="fin-note">Montants calculés à partir des encaissements. Les reversements effectués ne sont pas enregistrés dans Livreo.</p>}
+      {payouts && <p className="fin-note">Montants calculés à partir des encaissements. Consultez les règlements pour le solde restant.</p>}
       <div className="adm-table-scroll">
         <table className="adm-table">
           <thead><tr><th scope="col">#</th>{headers.map((header) => <th scope="col" key={header}>{header}</th>)}{!payouts && <th scope="col">Actions</th>}</tr></thead>

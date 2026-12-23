@@ -1,3 +1,4 @@
+import operations from './operations.js';
 import { Router } from 'express';
 import authRoutes from './authentification.routes.js';
 import userRoutes from './utilisateur.routes.js';
@@ -30,4 +31,5 @@ router.get('/health', (req, res) => {
   });
 });
 
+router.use(operations);
 export default router;

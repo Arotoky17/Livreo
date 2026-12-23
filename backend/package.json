@@ -13,7 +13,7 @@
     "prisma:seed": "node prisma/seed.js",
     "admin:create": "node prisma/creer-admin.js",
     "prisma:studio": "prisma studio",
-    "test": "node --test tests/profilePhoto.service.test.js tests/notifications.test.js"
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [
     "livreo",

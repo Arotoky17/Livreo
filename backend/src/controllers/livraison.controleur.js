@@ -1,3 +1,4 @@
+import {transition,position} from '../services/operations.js';
 import prisma from '../config/db.js';
 
 export const getDeliveries = async (req, res, next) => {
@@ -29,6 +30,8 @@ export const getDeliveries = async (req, res, next) => {
         deliveryPerson: {
           select: { id: true, nom: true, telephone: true },
         },
+        proof: {select:{createdAt:true}},
+        payments: true,
         gpsLogs: {
           orderBy: { recordedAt: 'desc' },
           take: 1, // Dernière position connue
@@ -108,7 +111,7 @@ export const assignDelivery = async (req, res, next) => {
     const { id } = req.params;
     const { deliveryPersonId, notes } = req.body;
 
-    if (!deliveryPersonId) {
+    if (typeof deliveryPersonId !== 'string' || !deliveryPersonId || (notes != null && (typeof notes !== 'string' || notes.length > 500))) {
       return res.status(400).json({
         success: false,
         message: 'Veuillez sélectionner un livreur.',
@@ -176,7 +179,7 @@ export const assignDelivery = async (req, res, next) => {
 export const updateDeliveryStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { status, failureReason, collectedAmount, comment } = req.body;
+    const { status, failureReason, comment } = req.body;
 
     const validStatuses = ['EN_ROUTE', 'LIVREE', 'ECHEC', 'REPROGRAMMEE'];
     if (!validStatuses.includes(status)) {
@@ -206,31 +209,8 @@ export const updateDeliveryStatus = async (req, res, next) => {
       });
     }
 
-    const updateData = { status };
+    const updateData = transition(delivery, req.body, req.user.role);
     const orderUpdateData = { status };
-
-    if (status === 'EN_ROUTE') {
-      if (!delivery.startedAt) {
-        updateData.startedAt = new Date();
-      }
-    } else if (status === 'LIVREE') {
-      updateData.completedAt = new Date();
-      if (collectedAmount !== undefined && collectedAmount !== null) {
-        const parsedCollected = parseFloat(collectedAmount);
-        updateData.collectedAmount = parsedCollected;
-        // Calcul du reversement vendeur : montant encaissé - frais de livraison
-        updateData.sellerPayout = Math.max(0, parsedCollected - delivery.order.deliveryFee);
-      }
-    } else if (status === 'ECHEC') {
-      if (!failureReason || failureReason.trim() === '') {
-        return res.status(400).json({
-          success: false,
-          message: 'Un motif d’échec est obligatoire (ex: client injoignable, adresse erronée).',
-        });
-      }
-      updateData.failureReason = failureReason.trim();
-    }
-
     const [updatedDelivery] = await prisma.$transaction([
       prisma.delivery.update({
         where: { id, status: delivery.status, deliveryPersonId: delivery.deliveryPersonId },
@@ -248,7 +228,7 @@ export const updateDeliveryStatus = async (req, res, next) => {
         data: {
           deliveryId: id,
           status,
-          comment: comment || failureReason || `Statut passé à ${status}`,
+          comment: (status === 'REPROGRAMMEE' ? 'Reprogrammée le '+updateData.scheduledAt.toLocaleString('fr-FR',{timeZone:'Indian/Antananarivo'})+' · '+String(comment || '').slice(0,500) : updateData.failureReason) || `Statut passé à ${status}`,
           changedById: req.user.id,
         },
       }),
@@ -267,7 +247,7 @@ export const updateDeliveryStatus = async (req, res, next) => {
 export const recordLocation = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { latitude, longitude, accuracy, speed, heading } = req.body;
+    const { latitude, longitude, accuracy, speed, heading } = position.parse(req.body);
 
     if (latitude === undefined || longitude === undefined) {
       return res.status(400).json({

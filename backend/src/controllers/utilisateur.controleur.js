@@ -1,3 +1,4 @@
+import {account,password as passwordSchema} from '../services/operations.js';
 import bcrypt from 'bcryptjs';
 import prisma from '../config/db.js';
 
@@ -43,7 +44,8 @@ export const getUsers = async (req, res, next) => {
 
 export const createUser = async (req, res, next) => {
   try {
-    const { nom, email, password, telephone, role } = req.body;
+    const { nom, email, password, telephone, role } = {...account.parse(req.body),password:passwordSchema.parse(req.body.password),role:req.body.role};
+    if (!['ADMIN','SELLER','DELIVERY'].includes(role)) return res.status(400).json({message:"Rôle invalide."});
 
     if (!nom || !email || !password || !role) {
       return res.status(400).json({

@@ -1,3 +1,4 @@
+import {sale} from '../services/operations.js';
 import prisma from '../config/db.js';
 import { generateUniqueTrackingCode } from '../services/trackingCode.service.js';
 
@@ -12,7 +13,8 @@ export const createOrder = async (req, res, next) => {
       paymentMethod = 'CASH_ON_DELIVERY',
       items,
       notes,
-    } = req.body;
+      destinationLatitude, destinationLongitude,
+    } = sale.parse(req.body);
 
     const sellerId = req.user.id;
 
@@ -61,7 +63,7 @@ export const createOrder = async (req, res, next) => {
     const trackingCode = await generateUniqueTrackingCode();
     const order = await prisma.order.create({
       data: {
-        sellerId,
+        sellerId, destinationLatitude, destinationLongitude,
         zoneId,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
@@ -144,7 +146,8 @@ export const getOrders = async (req, res, next) => {
         delivery: {
           select: {
             id: true,
-            trackingCode: true,
+            trackingCode: true, scheduledAt:true, returnedAt:true, collectedAmount:true, sellerPayout:true,
+            payments:{where:{kind:"PAYOUT"},select:{kind:true,createdAt:true,amount:true,reference:true}},proof:{select:{createdAt:true}},
             status: true,
             deliveryPerson: {
               select: { id: true, nom: true, telephone: true },
@@ -245,7 +248,7 @@ export const validateOrder = async (req, res, next) => {
     // Mise à jour de la commande et création de la livraison dans une transaction
     const [updatedOrder, delivery] = await prisma.$transaction([
       prisma.order.update({
-        where: { id },
+        where: { id, status:'EN_ATTENTE' },
         data: { status: 'VALIDEE' },
       }),
       prisma.delivery.create({

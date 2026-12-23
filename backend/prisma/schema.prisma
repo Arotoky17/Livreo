@@ -41,6 +41,7 @@ model User {
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
+  settlements     Settlement[]
   orders          Order[]         @relation("SellerOrders")
   deliveries      Delivery[]      @relation("DeliveryPersonDeliveries")
   statusHistories StatusHistory[] @relation("ChangedByUser")
@@ -120,6 +121,10 @@ model Delivery {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
+  scheduledAt      DateTime?
+  returnedAt       DateTime?
+  proof            DeliveryProof?
+  payments         Settlement[]
   gpsLogs          GpsLog[]
   statusHistories  StatusHistory[]
 
@@ -153,4 +158,30 @@ model StatusHistory {
 
   @@index([deliveryId, createdAt])
   @@map("historiques_statuts")
+}
+
+
+model DeliveryProof {
+  deliveryId String @id
+  delivery Delivery @relation(fields: [deliveryId], references: [id])
+  recipient String
+  photo Bytes
+  createdAt DateTime @default(now())
+
+  @@map("preuves_livraison")
+}
+
+model Settlement {
+  id String @id @default(uuid())
+  deliveryId String
+  delivery Delivery @relation(fields: [deliveryId], references: [id])
+  adminId String
+  admin User @relation(fields: [adminId], references: [id])
+  kind String
+  amount Decimal @db.Decimal(20, 2)
+  reference String
+  createdAt DateTime @default(now())
+
+  @@unique([deliveryId, kind])
+  @@map("reglements")
 }

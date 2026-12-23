@@ -297,32 +297,33 @@
   align-content: start;
   gap: 16px;
   padding: clamp(20px, 2.6vw, 36px);
-  border: 1px solid #54749d;
+  border: 1px solid #dbe7fb;
   border-radius: 20px;
-  background: linear-gradient(145deg, #315783, #25466f 72%);
-  box-shadow: 0 8px 18px #244a7926;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 70, 160, .08);
+  opacity: 1;
 }
 
 .benefit-icon {
   width: 42px;
   height: 42px;
   padding: 9px;
-  color: #e3efff;
-  border: 1px solid #799dc9;
+  color: #0b5ed7;
+  border: 1px solid #dbe7fb;
   border-radius: 50%;
-  background: #426d9d;
+  background: #eff6ff;
   transition: transform .2s;
 }
 
 .benefit h2 {
   margin-bottom: 6px;
-  color: #fff;
+  color: #0b1f55;
   font-size: 17px;
   font-weight: 800;
 }
 
 .benefit p {
-  color: #dce9fb;
+  color: #475569;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -716,7 +717,7 @@ a.home-contact-card:hover {
   }
 
   @supports (animation-timeline: view()) {
-    .landing-services, .landing-benefits, .landing-gps, .home-direct-contact {
+    .landing-services, .landing-gps, .home-direct-contact {
       animation: home-section-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
@@ -748,10 +749,10 @@ a.home-contact-card:hover {
 .landing-header[data-night="true"],
 .landing-header[data-night="true"] + main .livreo-home {
   --ink: #f2f7ff;
-  --muted: #b8c9e3;
-  --line: #304664;
-  --surface: #142640;
-  --accent: #80bcff;
+  --muted: #c6d6ec;
+  --line: #395677;
+  --surface: #162d4b;
+  --accent: #89cdff;
   --blue: #155ed9;
   color: var(--ink);
 }
@@ -772,9 +773,10 @@ a.home-contact-card:hover {
   :focus-visible { outline-color: var(--accent); }
 }
 .landing-header[data-night="true"] + main .livreo-home {
-  background: radial-gradient(ellipse at 70% 6%, #173866, transparent 42%), #091426;
+  background: radial-gradient(ellipse at 70% 6%, #1b4374, transparent 42%), #0b192e;
+  .landing-services, .landing-gps, .home-direct-contact { animation: none; }
   .landing-hero::before { opacity: .08; }
-  .hero-art img { filter: brightness(.77) saturate(.95); }
+  .hero-art img { filter: brightness(.85) saturate(1.04); }
   .hero-art::after {
     content: '';
     position: absolute;
@@ -796,11 +798,26 @@ a.home-contact-card:hover {
     box-shadow: 0 12px 32px #030b1c45;
   }
   .landing-service-list li { color: var(--ink); border-color: var(--line); }
-  .benefit { background: linear-gradient(135deg, #214376, #152d50); }
-  .benefit-icon { background: #305484; }
+  .benefit {
+    background: linear-gradient(135deg, #1a3c67, #122944);
+    border-color: #385b83;
+    box-shadow: 0 8px 18px #244a7926;
+  }
+  .benefit h2 { color: #fff; }
+  .benefit p { color: #dce9fb; }
+  .benefit-icon { background: #24518a; color: #a5ddff; border-color: #4276ac; }
+  .benefit:nth-child(2) .benefit-icon { background: #104850; color: #75efdb; border-color: #267277; }
+  .benefit:nth-child(3) .benefit-icon { background: #39356b; color: #d0c3ff; border-color: #615796; }
+  .benefit:nth-child(4) .benefit-icon { background: #164839; color: #8af0bd; border-color: #30735f; }
   .home-contact-panel { background: linear-gradient(130deg, #162d50, #0d1c34); border-color: var(--line); }
   .home-contact-card:hover { background: #203b60; border-color: #548ad1; }
-  .landing-footer { background-image: linear-gradient(100deg, #081328ef, #0b2247d9), url('/images/footer-background.webp'); }
+  .landing-footer {
+    background-image: linear-gradient(165deg, #07172dcb 5%, #09214d91 68%, #08193466),
+      url('/images/footer-background.webp');
+    text-shadow: 0 1px 4px #04102b;
+  }
+  .footer-spaces { background: #0a2246a6; }
+  .footer-tracking-link { text-shadow: none; }
   :focus-visible { outline-color: var(--accent); }
 }
 @media (max-width: 899px) {

@@ -103,7 +103,7 @@ export const trackByCode = async (req, res, next) => {
             ? delivery.deliveryPerson
             : null,
         currentLocation: latestLocation,
-        timeline: delivery.statusHistories,
+        timeline: delivery.statusHistories.map(({status,createdAt})=>({status,createdAt})),
       },
     });
   } catch (error) {

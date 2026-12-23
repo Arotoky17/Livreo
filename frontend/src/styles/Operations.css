@@ -1,0 +1,7 @@
+.ops {padding:1rem;margin:1rem 0;border:1px solid #8697ac55;border-radius:16px;overflow-wrap:anywhere}
+.ops summary {cursor:pointer;font-weight:600;padding:.65rem 0}
+.ops-row {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;padding:.85rem 0;border-top:1px solid #8697ac44}
+.ops-row strong {margin-right:auto}
+.ops h3 {margin:0 0 .6rem;font-size:1rem}
+.ops .adm-modal {max-height:90dvh;overflow:auto}
+.ops .adm-modal:has(.order-wizard) {width:min(840px,96vw)}
